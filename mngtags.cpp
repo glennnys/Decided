@@ -2,6 +2,7 @@
 #include "ui_mngtags.h"
 #include "utils.h"
 #include "tag.h"
+#include <QPropertyAnimation>
 
 MngTags::MngTags(QWidget *parent, bool selectOnly)
     : QWidget(parent)
@@ -16,13 +17,14 @@ MngTags::MngTags(QWidget *parent, bool selectOnly)
     connect(ui->deleteBtn, &QPushButton::clicked, this, &MngTags::toggleDelete);
     connect(ui->editBtn, &QPushButton::clicked, this, &MngTags::toggleEdit);
     connect(ui->tag_entry, &QLineEdit::returnPressed, this, &MngTags::add_tag);
-    connect(ui->resetTagBtn, &QPushButton::clicked, this, &MngTags::cancel_tag);
+    connect(ui->resetTagBtn, &QPushButton::clicked, this, &MngTags::resetTags);
     connect(ui->confirmListBtn, &QPushButton::clicked, this, &MngTags::confirm_tags);
     connect(ui->cancelListBtn, &QPushButton::clicked, this, &MngTags::cancel_tags);
     ui->deleteBtn->setChecked(false);
     toggleDelete();
     load_tags();
     set_tag_display();
+    ui->addTagWidget->setMaximumHeight(0);
 
     if (selectOnly)
     {
@@ -31,7 +33,8 @@ MngTags::MngTags(QWidget *parent, bool selectOnly)
         ui->editBtn->hide();
         ui->editBtn->deleteLater();
         clearLayout(ui->confirm_btn_box->layout());
-        clearLayout(ui->addTagLayout->layout());
+        ui->addTagWidget->hide();
+        ui->addTagWidget->deleteLater();
     }
 }
 
@@ -123,6 +126,47 @@ void MngTags::close()
 
 }
 
+void MngTags::openTagWidget()
+{
+    if (ui->addTagWidget->maximumHeight() > 0) return;
+
+    int start = 0;
+    int end = ui->addTagWidget->sizeHint().height();
+
+    auto *animation = new QPropertyAnimation(ui->addTagWidget, "maximumHeight");
+    animation->setDuration(250);
+    animation->setStartValue(start);
+    animation->setEndValue(end);
+    animation->setEasingCurve(QEasingCurve::OutCubic);
+
+    animation->start(QAbstractAnimation::DeleteWhenStopped);
+
+    connect(animation, &QPropertyAnimation::finished, this, [this]() {
+        ui->addTagWidget->setMaximumHeight(QWIDGETSIZE_MAX);
+    });
+}
+
+void MngTags::closeTagWidget()
+{
+    if (ui->addTagWidget->maximumHeight() == 0) return;
+
+    int start = ui->addTagWidget->height();
+    int end = 0;
+
+    auto *animation = new QPropertyAnimation(ui->addTagWidget, "maximumHeight");
+    animation->setDuration(250);
+    animation->setStartValue(start);
+    animation->setEndValue(end);
+    animation->setEasingCurve(QEasingCurve::OutCubic);
+
+    animation->start(QAbstractAnimation::DeleteWhenStopped);
+}
+
+void MngTags::toggleTagWidget()
+{
+    if (ui->addTagWidget->maximumHeight() == 0) openTagWidget();
+    else closeTagWidget();
+}
 
 void MngTags::confirm_tags()
 {
@@ -147,8 +191,6 @@ void MngTags::cancel_tags()
     set_tag_display();
 
     emit cancelled();
-
-    close();
 }
 
 void MngTags::set_tag_display()
@@ -169,6 +211,13 @@ void MngTags::set_tag_display()
     }
 
     ui->tag_list->sortItems();
+}
+
+void MngTags::resetTags()
+{
+    cancel_tags();
+    selectedTags.clear();
+    set_tag_display();
 }
 
 void MngTags::setSelectedTags()
@@ -212,6 +261,12 @@ void MngTags::cancel_tag()
     editing_tag = -1;
 }
 
+void MngTags::newTag()
+{
+    cancel_tag();
+    toggleTagWidget();
+}
+
 void MngTags::add_tag()
 {
     if (!editable) return;
@@ -243,6 +298,7 @@ void MngTags::add_tag()
         }
 
         ui->tag_list->sortItems();
+        closeTagWidget();
 
     } else {
         if (new_tag_list.values().contains(name)){
@@ -351,6 +407,8 @@ void MngTags::edit_tag(QListWidgetItem *list_item)
     int item_id = new_tag_list.key(list_item->text());
 
     if (item_id < 0) return;
+    openTagWidget();
+
     ui->tag_label->setText("Edit tag");
     ui->add_tag_btn->setText("Edit");
     ui->add_tag_btn->setIcon(QIcon::fromTheme(QIcon::ThemeIcon::DocumentProperties));

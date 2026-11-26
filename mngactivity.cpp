@@ -12,9 +12,9 @@ MngActivity::MngActivity(QWidget *parent)
     ui->setupUi(this);
 
     auto shortcut = new QShortcut(QKeySequence(tr("Ctrl+S")), parent);
-    connect(ui->saveCancelAllBtns, &QDialogButtonBox::accepted, this, &MngActivity::save_changes);
+    connect(ui->save_all_btn, &QPushButton::clicked, this, &MngActivity::save_changes);
     connect(shortcut, &QShortcut::activated, this, &MngActivity::save_changes);
-    connect(ui->saveCancelAllBtns, &QDialogButtonBox::rejected, this, &MngActivity::cancel_changes);
+    connect(ui->cancel_all_btn, &QPushButton::clicked, this, &MngActivity::cancel_changes);
 
     itemWidget = new MngItems;
     tagWidget = new MngTags;
@@ -33,7 +33,7 @@ MngActivity::MngActivity(QWidget *parent)
     editing_act = -1;
     connect(ui->search_act_entry, &QLineEdit::textChanged, this, &MngActivity::set_act_display);
     connect(ui->search_act_refresh, &QPushButton::clicked, this, [this] {ui->search_act_entry->clear();});
-    connect(ui->newBtn, &QPushButton::clicked, this, [this] {cancel_activity(); toggleActivityOpen();});
+    connect(ui->newBtn, &QPushButton::clicked, this, &MngActivity::newActivity);
     connect(ui->addActBtn, &QPushButton::clicked, this, &MngActivity::add_activity);
     connect(ui->resetActBtn, &QPushButton::clicked, this, &MngActivity::cancel_activity);
     connect(ui->delete_act_btn, &QPushButton::clicked, this, &MngActivity::delete_activity);
@@ -89,7 +89,6 @@ void MngActivity::change_editor(bool opening)
 
     animation->start(QAbstractAnimation::DeleteWhenStopped);
 
-    ui->editWindowLayout->layout()->setSpacing(6*opening);
     if (opening)
     {
         connect(animation, &QPropertyAnimation::finished, this, [this]() {
@@ -384,10 +383,9 @@ void MngActivity::cancel_activity()
     editing_act = -1;
 
     itemWidget->cancel_item();
-    tagWidget->selectedTags.clear();
-    tagWidget->cancel_tag();
+    itemWidget->reset_selection();
+    tagWidget->resetTags();
     flowLayout->clear();
-    change_editor(false);
     set_act_display();
 }
 
@@ -423,7 +421,13 @@ void MngActivity::toggleActivityOpen()
 
         animation->start(QAbstractAnimation::DeleteWhenStopped);
     }
+}void MngActivity::newActivity()
+{
+    if (editing_act < 0 || ui->activity_widget->maximumHeight() == 0) toggleActivityOpen();
+    cancel_activity();
 }
+
+
 
 void MngActivity::add_activity()
 {

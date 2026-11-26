@@ -27,6 +27,7 @@ public:
 
     void set_item_display();
 
+    void reset_selection();
     void cancel_item();
 
 private:
@@ -39,12 +40,12 @@ private:
 
     void select_item();
     void deselect_item();
-    void reset_selection();
 
     void close();
     void cancel_items();
     void change_selected(QListWidgetItem *list_item);
     void newItem();
+    void confirm_items();
 signals:
     void close_items();
 };

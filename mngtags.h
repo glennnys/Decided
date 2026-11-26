@@ -34,6 +34,7 @@ public:
     void setTags(QSet<int> tagIds);
     void removeTag(int id);
     QHash<int, QString> getTags();
+    void resetTags();
 private:
     Ui::MngTags *ui;
 
@@ -47,6 +48,10 @@ private:
     void close();
     void toggleEdit();
     void setSelectedTags();
+    void openTagWidget();
+    void closeTagWidget();
+    void toggleTagWidget();
+    void newTag();
 signals:
     void tags_selected(QHash<int, QString> tags);
     void close_tags();

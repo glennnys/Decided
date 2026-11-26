@@ -50,6 +50,7 @@ private:
 
     void set_tags(QHash<int, QString> tags);
 
+    void newActivity();
 signals:
     void cancelled_changes();
     void cancelled_activity();

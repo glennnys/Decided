@@ -25,7 +25,8 @@ MngItems::MngItems(QWidget *parent)
     connect(ui->remove_item_btn, &QPushButton::clicked, this, &MngItems::deselect_item);
     connect(ui->reset_item_list, &QPushButton::clicked, this, &MngItems::reset_selection);
     connect(ui->cancel_list_btn, &QPushButton::clicked, this, &MngItems::cancel_items);
-    connect(ui->confirm_list_btn, &QPushButton::clicked, this, &MngItems::close);
+    connect(ui->confirm_list_btn, &QPushButton::clicked, this, &MngItems::confirm_items);
+
 
     ui->item_widget->setMaximumHeight(0);
     load_items();
@@ -124,6 +125,12 @@ void MngItems::cancel_items()
 {
     selected_items = initial_items;
     set_item_display();
+}
+
+void MngItems::confirm_items()
+{
+    initial_items = selected_items;
+    close();
 }
 
 void MngItems::set_item_display()
@@ -329,6 +336,8 @@ void MngItems::edit_item()
     int item_id = find_same_name(list_item->text(), new_item_list);
 
     if (item_id < 0) return;
+    if (ui->item_widget->maximumHeight() == 0) newItem();
+
     ui->item_lbl->setText("Edit item");
     ui->addItemBtn->setText("Edit");
     ui->addItemBtn->setIcon(QIcon::fromTheme(QIcon::ThemeIcon::DocumentProperties));
