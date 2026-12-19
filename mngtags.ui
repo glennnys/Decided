@@ -223,7 +223,7 @@
       </spacer>
      </item>
      <item>
-      <widget class="QPushButton" name="cancelListBtn">
+      <widget class="QPushButton" name="reset_list_btn">
        <property name="toolTip">
         <string>Clear the selection</string>
        </property>
@@ -236,7 +236,7 @@
       </widget>
      </item>
      <item>
-      <widget class="QPushButton" name="pushButton">
+      <widget class="QPushButton" name="cancel_list_btn">
        <property name="toolTip">
         <string>Set selection back to original state</string>
        </property>

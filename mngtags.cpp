@@ -19,7 +19,10 @@ MngTags::MngTags(QWidget *parent, bool selectOnly)
     connect(ui->tag_entry, &QLineEdit::returnPressed, this, &MngTags::add_tag);
     connect(ui->resetTagBtn, &QPushButton::clicked, this, &MngTags::resetTags);
     connect(ui->confirmListBtn, &QPushButton::clicked, this, &MngTags::confirm_tags);
-    connect(ui->cancelListBtn, &QPushButton::clicked, this, &MngTags::cancel_tags);
+    connect(ui->cancel_list_btn, &QPushButton::clicked, this, &MngTags::cancel_tags);
+    connect(ui->reset_list_btn, &QPushButton::clicked, this, &MngTags::resetTags);
+    connect(ui->new_tag_btn, &QPushButton::clicked, this, &MngTags::newTag);
+
     ui->deleteBtn->setChecked(false);
     toggleDelete();
     load_tags();
@@ -32,6 +35,8 @@ MngTags::MngTags(QWidget *parent, bool selectOnly)
         ui->deleteBtn->deleteLater();
         ui->editBtn->hide();
         ui->editBtn->deleteLater();
+        ui->new_tag_btn->hide();
+        ui->new_tag_btn->deleteLater();
         clearLayout(ui->confirm_btn_box->layout());
         ui->addTagWidget->hide();
         ui->addTagWidget->deleteLater();
@@ -263,8 +268,8 @@ void MngTags::cancel_tag()
 
 void MngTags::newTag()
 {
+    if (editing_tag < 0 || ui->addTagWidget->maximumHeight() == 0) toggleTagWidget();
     cancel_tag();
-    toggleTagWidget();
 }
 
 void MngTags::add_tag()
@@ -391,6 +396,9 @@ void MngTags::toggleEdit()
         ui->tag_list->setSelectionMode(QAbstractItemView::NoSelection);
         return;
     } else {
+        cancel_tag();
+        closeTagWidget();
+
         disconnect(ui->tag_list, &QListWidget::itemClicked, this, &MngTags::edit_tag);
         ui->editBtn->setIcon(QIcon::fromTheme(QIcon::ThemeIcon::DocumentProperties));
         ui->editBtn->setToolTip("Toggle to edit mode");
@@ -560,6 +568,11 @@ QSize FlowLayout::minimumSize() const
     return size;
 }
 
+QSize FlowLayout::minimumSizeHint() const
+{
+    return sizeHint();
+}
+
 int FlowLayout::doLayout(const QRect &rect, bool testOnly) const
 {
     int left, top, right, bottom;
@@ -594,7 +607,8 @@ int FlowLayout::doLayout(const QRect &rect, bool testOnly) const
         x = nextX;
         lineHeight = qMax(lineHeight, item->sizeHint().height());
     }
-    return y + lineHeight - rect.y() + bottom;
+    auto layout = y + lineHeight - rect.y() + bottom;
+    return layout;
 }
 
 int FlowLayout::smartSpacing(QStyle::PixelMetric pm) const

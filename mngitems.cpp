@@ -179,6 +179,7 @@ void MngItems::cancel_item()
     ui->addItemBtn->setText("Add");
     ui->addItemBtn->setIcon(QIcon::fromTheme(QIcon::ThemeIcon::ListAdd));
     ui->addItemBtn->setToolTip("Add the new item to the list");
+    ui->cancel_item_btn->hide();
 
     editing_item = -1;
 
@@ -342,6 +343,7 @@ void MngItems::edit_item()
     ui->addItemBtn->setText("Edit");
     ui->addItemBtn->setIcon(QIcon::fromTheme(QIcon::ThemeIcon::DocumentProperties));
     ui->addItemBtn->setToolTip("Edit the item");
+    ui->cancel_item_btn->show();
 
     ui->item_name_entry->setText(new_item_list[item_id].name);
     ui->item_desc_entry->setText(new_item_list[item_id].description);

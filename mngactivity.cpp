@@ -3,6 +3,7 @@
 #include "tag.h"
 #include <QPropertyAnimation>
 #include <QShortcut>
+#include <QDebug>
 
 
 MngActivity::MngActivity(QWidget *parent)
@@ -305,8 +306,11 @@ void MngActivity::set_tags(QHash<int, QString> tags)
 
             flowLayout->invalidate();
             flowLayout->activate();
+            ui->tag_holder->adjustSize();
         });
     }
+
+    ui->tag_holder->adjustSize();
 }
 
 
@@ -372,6 +376,7 @@ void MngActivity::cancel_activity()
     ui->addActBtn->setText("Add");
     ui->addActBtn->setIcon(QIcon::fromTheme(QIcon::ThemeIcon::ListAdd));
     ui->addActBtn->setToolTip("Add the activity");
+    ui->cancel_act_btn->hide();
 
     ui->act_name_entry->clear();
     ui->act_desc_entry->clear();
@@ -543,6 +548,7 @@ void MngActivity::edit_activity()
     ui->addActBtn->setText("Edit");
     ui->addActBtn->setIcon(QIcon::fromTheme(QIcon::ThemeIcon::DocumentProperties));
     ui->addActBtn->setToolTip("Edit the activity");
+    ui->cancel_act_btn->show();
 
     ui->act_name_entry->setText(activity.name);
     ui->act_desc_entry->setText(activity.description);

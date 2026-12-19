@@ -454,6 +454,19 @@ li.checked::marker { content: &quot;\2612&quot;; }
          </widget>
         </item>
         <item>
+         <widget class="QPushButton" name="cancel_item_btn">
+          <property name="toolTip">
+           <string>Cancel changes to the item</string>
+          </property>
+          <property name="text">
+           <string>Cancel</string>
+          </property>
+          <property name="icon">
+           <iconset theme="QIcon::ThemeIcon::ProcessStop"/>
+          </property>
+         </widget>
+        </item>
+        <item>
          <widget class="QPushButton" name="addItemBtn">
           <property name="toolTip">
            <string>Add the new item to the list</string>

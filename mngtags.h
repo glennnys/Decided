@@ -81,6 +81,7 @@ public:
 
     void clear();
     QSet<int> getTags();
+    QSize minimumSizeHint() const;
 private:
     int doLayout(const QRect &rect, bool testOnly) const;
     int smartSpacing(QStyle::PixelMetric pm) const;
